@@ -235,6 +235,41 @@ def teacher_tab_attendance_records() :
     if not records:
         return
 
+    # Date filter
+    col1, col2 = st.columns([1, 2])
+
+    with col1:
+        filter_option = "Specific Date"
+        
+
+    with col2:
+        selected_date = None
+
+        if filter_option == "Specific Date":
+            selected_date = st.date_input(
+                "Search by Date",
+                value=None,
+                format="YYYY-MM-DD",
+                max_value=datetime.now()
+            )
+
+    # Filter records
+    if selected_date:
+        records = [
+            r for r in records
+            if r.get("timestamp")
+            and datetime.fromisoformat(r["timestamp"]).date() == selected_date
+        ]
+
+    if not records:
+        st.info("No attendance records found for the selected date.")
+        st.space()
+        return
+
+    st.divider()
+
+
+    # Records
     data = []
     session_logs = {}
 
@@ -270,11 +305,6 @@ def teacher_tab_attendance_records() :
         + summary['Total_Count'].astype(str) + ' Students'
     )
 
-    # display_df = ( summary.sort_values(by='ts_group' ,ascending=False)
-    #               [['Time', 'Subject', 'Subject Code','Subject Section', 'Attendance Stats']]
-    #               )
-    
-    # st.dataframe(display_df, width='stretch', hide_index=True)
 
     # Table headers
     headers = [
