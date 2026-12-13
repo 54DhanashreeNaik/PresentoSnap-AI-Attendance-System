@@ -10,9 +10,10 @@ from src.components.share_subject_dialog import share_subject_dialog
 from src.components.add_photos_dialog import add_photos_dialog
 from src.components.attendance_result_dialog import attendance_result_dialog
 from src.components.voice_attendance_dialog import voice_attendance_dialog
+from src.components.detailed_attendance_dialog import detailed_attendance_log_dialog
 
 from src.database.config import supabase
-from src.database.db import create_teacher, check_teacher_exists, teacher_login, get_teacher_subjects
+from src.database.db import create_teacher, check_teacher_exists, teacher_login, get_teacher_subjects, get_attendance_for_teacher
 
 from src.pipelines.face_pipeline import predict_attendance
 from src.pipelines.voice_pipeline import VoiceEncoder
@@ -228,6 +229,110 @@ def teacher_tab_manage_subjects() :
 
 def teacher_tab_attendance_records() :
     st.header("Attendance records")
+    teacher_id = st.session_state.teacher_data['teacher_id']
+    records = get_attendance_for_teacher(teacher_id)
+
+    if not records:
+        return
+
+    data = []
+    session_logs = {}
+
+    for r in records:
+        ts = r.get('timestamp')
+        ts_group = ts.split(".")[0] if ts else None
+        
+        session_logs.setdefault(ts_group, []).append(r)
+
+        data.append({
+            "ts_group":ts_group,
+            "Time": datetime.fromisoformat(ts).strftime("%Y-%m-%d %I:%M %p") if ts else "N'A",
+            "Subject ID" : r['subjects']['subject_id'],
+            "Subject": r['subjects']['name'],
+            "Subject Code":r['subjects']['subject_code'],
+            "Subject Section":r['subjects']['section'],
+            "is_present": bool(r.get('is_present', False))
+        })
+
+    df = pd.DataFrame(data)
+
+    summary = (
+        df.groupby(['Subject ID','Subject Section', 'ts_group', 'Time', 'Subject', 'Subject Code'])
+        .agg(
+            Present_Count = ('is_present', 'sum'),
+            Total_Count =('is_present', 'count')
+        ).reset_index()
+
+    )
+
+    summary['Attendance Stats'] = (
+        "✅ " + summary['Present_Count'].astype(str) + " /"
+        + summary['Total_Count'].astype(str) + ' Students'
+    )
+
+    # display_df = ( summary.sort_values(by='ts_group' ,ascending=False)
+    #               [['Time', 'Subject', 'Subject Code','Subject Section', 'Attendance Stats']]
+    #               )
+    
+    # st.dataframe(display_df, width='stretch', hide_index=True)
+
+    # Table headers
+    headers = [
+        "Time",
+        "Subject",
+        "Subject Code",
+        "Subject Section",
+        "Attendance Stats",
+        "Detailed Log"
+    ]
+
+    col_widths = [1.5, 2.1, 1.1, 1.1, 1.5, 1.5]
+
+    cols = st.columns(col_widths)
+
+    for col, header in zip(cols, headers):
+        with col:
+            st.markdown(f"**{header}**")
+
+    st.divider()
+
+    # Table rows
+    for _, row in summary.iterrows():
+
+        cols = st.columns(col_widths)
+
+        with cols[0]:
+            st.write(row['Time'])
+
+        with cols[1]:
+            st.write(row['Subject'])
+
+        with cols[2]:
+            st.write(row['Subject Code'])
+
+        with cols[3]:
+            st.write(row['Subject Section'])
+
+        with cols[4]:
+            st.write(row['Attendance Stats'])
+
+        with cols[5]:
+
+            if st.button(
+                "View Log",
+                key=f"log_{row['ts_group']}_{row['Subject Code']}_{row['Subject Section']}"
+            ):
+
+                detailed_attendance_log_dialog(
+                    session_logs.get(row['ts_group'], []),
+                    row['Subject'],
+                    row['Subject Code'],
+                    row['Subject Section'],
+                    row['Time']
+                )
+
+    st.divider()
+
 
 
 def teacher_screen() :
