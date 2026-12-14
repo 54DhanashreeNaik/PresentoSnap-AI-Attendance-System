@@ -4,7 +4,7 @@ import segno
 
 @st.dialog("Share Class Link")
 def share_subject_dialog(subject_name, subject_code, section):
-    app_domain = "presentoSnap-main.streamlit.app"
+    app_domain = "presentosnap-main.streamlit.app"
     join_url = f"{app_domain}/?join-code={subject_code}_{section}"
 
     st.header("Scan to join")
