@@ -24,3 +24,6 @@ pillow    # Image manipulation
 librosa
 resemblyzer
 webrtcvad
+
+
+openpyxl
