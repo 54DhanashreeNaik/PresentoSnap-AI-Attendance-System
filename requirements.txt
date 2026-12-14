@@ -1,3 +1,5 @@
+streamlit
+
 # Utilities
 numpy
 pandas
@@ -18,8 +20,6 @@ bcrypt
 segno   # QR Code Generator
 pillow    # Image manipulation
 
-
-streamlit
 
 librosa
 resemblyzer

@@ -5,7 +5,16 @@ from src.screens.student_screen import student_screen
 
 from src.components.autoenroll_dialog import auto_enroll_student_dialog
 
+from src.components.header import get_logo_base64
+
 def main() :
+
+    logo_url = f"data:image/jpeg;base64,{get_logo_base64()}"
+
+    st.set_page_config(
+        page_title='Presento Snap - Making Attendance faster using AI',
+        page_icon= logo_url
+    )
 
     if 'login_type' not in st.session_state :
         st.session_state['login_type'] = None

@@ -113,14 +113,67 @@ def teacher_tab_take_attendance() :
     st.divider()
 
 
-    if st.session_state.attendance_images :
+    # if st.session_state.attendance_images :
+    #     st.subheader("Added Photos")
+    #     gallery_cols = st.columns(4)
+
+    #     for idx, img in enumerate(st.session_state.attendance_images):
+    #         with gallery_cols[idx % 4]:
+    #             st.image(img, width='stretch', caption=f"Photo {idx+1}")
+
+
+
+    if st.session_state.attendance_images:
         st.subheader("Added Photos")
+
+        st.markdown("""
+            <style>
+            /* Photo card */
+            div[class*="st-key-photo_card_"] {
+                position: relative !important;
+            }
+
+            /* Only the remove button wrapper */
+            div[class*="st-key-remove_photo_"] {
+                position: absolute !important;
+                top: 8px !important;
+                right: 8px !important;
+                z-index: 100 !important;
+                width: 35px !important;
+            }
+
+            /* Cross button appearance */
+            div[class*="st-key-remove_photo_"] button {
+                width: 25px !important;
+                height: 25px !important;
+                min-height: 25px !important;
+                padding: 0 !important;
+                border-radius: 50% !important;
+                background: #CFCFCF !important;
+                color: black !important;
+                border: 1px solid None !important;
+            }
+            </style>
+        """, unsafe_allow_html=True)
+
         gallery_cols = st.columns(4)
 
         for idx, img in enumerate(st.session_state.attendance_images):
             with gallery_cols[idx % 4]:
-                st.image(img, width='stretch', caption=f"Photo {idx+1}")
 
+                with st.container(key=f"photo_card_{idx}"):
+
+                    st.image(img, width="stretch")
+
+                    if st.button(
+                        "✕",
+                        key=f"remove_photo_{idx}",
+                        help="Remove this photo"
+                    ):
+                        st.session_state.attendance_images.pop(idx)
+                        st.rerun()
+
+                    st.caption(f"Photo {idx+1}")
     has_photos = bool(st.session_state.attendance_images)
     col1, col2, col3 = st.columns(3)
 
